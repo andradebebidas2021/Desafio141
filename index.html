@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andrade - Desafio dos 140 Dias</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    padding:15px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.header h1{
+    color:#2e7d32;
+    font-size:28px;
+}
+
+.cards{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    padding:12px;
+    border-radius:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+    min-width:140px;
+    text-align:center;
+}
+
+.card h2{
+    color:#2e7d32;
+    margin-bottom:5px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:5px;
+}
+
+.btn{
+    border:none;
+    padding:12px 0;
+    border-radius:8px;
+    background:white;
+    box-shadow:0 1px 3px rgba(0,0,0,.2);
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.btn.checked{
+    background:#2e7d32;
+    color:white;
+}
+
+.actions{
+    margin-top:20px;
+    text-align:center;
+}
+
+.reset{
+    background:#c62828;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Andrade</h1>
+    <h3>Desafio dos 140 Dias</h3>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h2>R$ <span id="total">0</span></h2>
+        <p>Total Guardado</p>
+    </div>
+
+    <div class="card">
+        <h2 id="dias">0</h2>
+        <p>Dias Concluídos</p>
+    </div>
+
+    <div class="card">
+        <h2 id="restantes">0</h2>
+        <p>Restantes</p>
+    </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="actions">
+    <button class="reset" onclick="resetar()">
+        Reiniciar Desafio
+    </button>
+</div>
+
+<script>
+const grid = document.getElementById("grid");
+
+let numeros = [];
+
+// 1 até 71
+for(let i=1;i<=71;i++){
+    numeros.push(i);
+}
+
+// 71 até 1
+for(let i=71;i>=1;i--){
+    numeros.push(i);
+}
+
+// completa até 144 posições
+while(numeros.length < 144){
+    numeros.push("");
+}
+
+let dados = JSON.parse(localStorage.getItem("andrade140")) || [];
+
+numeros.forEach((valor,index)=>{
+
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.innerText = valor;
+
+    if(dados.includes(index)){
+        btn.classList.add("checked");
+    }
+
+    btn.onclick = () => {
+
+        if(valor==="") return;
+
+        if(dados.includes(index)){
+            dados = dados.filter(i=>i!==index);
+            btn.classList.remove("checked");
+        }else{
+            dados.push(index);
+            btn.classList.add("checked");
+        }
+
+        localStorage.setItem(
+            "andrade140",
+            JSON.stringify(dados)
+        );
+
+        atualizar();
+    };
+
+    grid.appendChild(btn);
+});
+
+function atualizar(){
+
+    let total = 0;
+
+    dados.forEach(i=>{
+        total += Number(numeros[i]);
+    });
+
+    document.getElementById("total").innerText =
+        total.toFixed(2);
+
+    document.getElementById("dias").innerText =
+        dados.length;
+
+    document.getElementById("restantes").innerText =
+        numeros.filter(v=>v!=="").length - dados.length;
+}
+
+function resetar(){
+
+    if(confirm("Deseja apagar todo o progresso?")){
+        localStorage.removeItem("andrade140");
+        location.reload();
+    }
+}
+
+atualizar();
+</script>
+
+</body>
+</html>
